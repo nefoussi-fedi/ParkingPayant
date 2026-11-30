@@ -1,0 +1,150 @@
+openapi: 3.0.3
+info:
+  title: Gestion du parking payant
+  version: 1.0.0
+paths:
+  /sessions/entree:
+    post:
+      summary: Enregistrer une entrée (US-01)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DemandeEntree"
+      responses:
+        "201":
+          description: Entrée enregistrée, ticket remis
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Session"
+        "400":
+          description: Immatriculation absente ou mal écrite
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Erreur"
+        "409":
+          description: Parking complet (300 voitures présentes)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Erreur"
+  /paiements:
+    post:
+      summary: Calculer et enregistrer un paiement (US-02)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DemandePaiement"
+      responses:
+        "201":
+          description: Paiement enregistré
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Paiement"
+        "400":
+          description: Identifiant de session absent ou mal écrit
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Erreur"
+        "409":
+          description: Session non payable dans son état actuel (déjà payée ou déjà sortie)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Erreur"
+  /occupation:
+    get:
+      summary: Consulter les places libres (US-10)
+      responses:
+        "200":
+          description: État courant du parking
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Occupation"
+
+components:
+  schemas:
+    DemandeEntree:
+      type: object
+      required: [immatriculation]
+      properties:
+        immatriculation:
+          type: string
+          example: 123TU4567
+    Session:
+      type: object
+      properties:
+        idSession:
+          type: string
+          example: S-000125
+        immatriculation:
+          type: string
+          example: 123TU4567
+        heureEntree:
+          type: string
+          format: date-time
+          example: "2026-11-16T10:00:00"
+        numeroTicket:
+          type: string
+          example: T-000125
+        statut:
+          type: string
+          enum: [EN_COURS, PAYEE, SORTIE]
+          example: EN_COURS
+    DemandePaiement:
+      type: object
+      required: [idSession]
+      properties:
+        idSession:
+          type: string
+          example: S-000125
+        ticketPerdu:
+          type: boolean
+          default: false
+          example: false
+    Paiement:
+      type: object
+      properties:
+        idPaiement:
+          type: string
+          example: P-000089
+        idSession:
+          type: string
+          example: S-000125
+        montantDT:
+          type: number
+          example: 3.0
+        mode:
+          type: string
+          enum: [especes]
+          example: especes
+        dateHeure:
+          type: string
+          format: date-time
+          example: "2026-11-16T11:05:00"
+    Occupation:
+      type: object
+      properties:
+        capacite:
+          type: integer
+          example: 300
+        vehiculesPresents:
+          type: integer
+          example: 184
+        placesLibres:
+          type: integer
+          example: 116
+    Erreur:
+      type: object
+      properties:
+        message:
+          type: string
+          example: Le parking est complet.
