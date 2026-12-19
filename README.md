@@ -46,4 +46,22 @@ ParkingPayant/
 Tp1 done
 Tp2 done
 Tp3 done
-Tp4 a venir
+Tp4 : US-02 codée et testée (voir la section 4)
+
+## 4. Code et tests (TP4)
+
+La story principale, US-02 « Calculer et payer le stationnement », est codée en couches (ADR-001) et testée.
+
+```text
+├── app/
+│   ├── main.py      # API : la route POST /paiements
+│   ├── service.py   # Service : les règles RM-01 à RM-03, RM-05 à RM-09, dans l'ordre de la séquence US-02
+│   ├── depot.py     # Dépôt : lit et enregistre sessions, validations et paiements
+│   └── modeles.py   # les classes du modèle du domaine
+├── tests/           # un test par exemple et par critère d'acceptation de US-02 (pytest)
+├── docs/stories/US-02-payer-le-stationnement.md
+└── .github/workflows/tests.yml   # GitHub lance les tests à chaque envoi
+```
+
+* `pip install -r requirements.txt`, puis `pytest` lance tous les tests.
+* `uvicorn app.main:app --reload`, puis `/docs` pour essayer `POST /paiements` (sessions de démonstration S-000125 et S-000126).
